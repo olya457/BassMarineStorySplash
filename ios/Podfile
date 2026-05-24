@@ -31,5 +31,27 @@ target 'BassMarineStorySplash' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'fmt'
+
+      target.build_configurations.each do |build_config|
+        build_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+        definitions = build_config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] || ['$(inherited)']
+        definitions = [definitions] if definitions.is_a?(String)
+        definitions << 'FMT_USE_CONSTEVAL=0' unless definitions.include?('FMT_USE_CONSTEVAL=0')
+        build_config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] = definitions
+      end
+    end
+
+    fmt_base_header = File.join(installer.sandbox.root.to_s, 'fmt/include/fmt/base.h')
+    if File.exist?(fmt_base_header)
+      File.chmod(0644, fmt_base_header)
+      source = File.read(fmt_base_header)
+      patched = source
+        .gsub(/#\s*define FMT_USE_CONSTEVAL\s+1/, '#  define FMT_USE_CONSTEVAL 0')
+        .gsub(/#\s*define FMT_USE_CONSTEVAL\s+FMT_USE_CONSTEVAL_/, '#  define FMT_USE_CONSTEVAL 0')
+      File.write(fmt_base_header, patched) if patched != source
+    end
   end
 end
