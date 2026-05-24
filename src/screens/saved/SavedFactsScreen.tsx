@@ -4,27 +4,40 @@ import {AppButton} from '../../components/Buttons';
 import {Screen} from '../../components/Screen';
 import {BodyText, HeaderBlock} from '../../components/TextBits';
 import {regions} from '../../data/regions';
+import {articles} from '../../data/articles';
 import {images} from '../../assets/images';
 import {colors, titleFont} from '../../theme';
 import {useAppState} from '../../state/AppStateContext';
 import {shareText} from '../../utils/share';
 import {useResponsiveLayout} from '../../hooks/useResponsiveLayout';
+import {Article} from '../../types';
 
-export function SavedFactsScreen({onGoToMap}: {onGoToMap: () => void}) {
+export function SavedFactsScreen({
+  onGoToMap,
+  onOpenArticle,
+}: {
+  onGoToMap: () => void;
+  onOpenArticle: (article: Article) => void;
+}) {
   const layout = useResponsiveLayout();
-  const {savedFacts, removeSavedFact} = useAppState();
+  const {favoriteArticles, savedFacts, removeSavedFact, toggleArticleFavorite} =
+    useAppState();
   const facts = regions.filter(region => savedFacts.includes(region.id));
+  const stories = articles.filter(article =>
+    favoriteArticles.includes(article.id),
+  );
+  const savedCount = facts.length + stories.length;
 
   return (
     <Screen>
       <HeaderBlock
         eyebrow="Library"
-        title="Saved Facts"
-        subtitle={`${facts.length} facts collected`}
+        title="Saved Library"
+        subtitle={`${stories.length} stories • ${facts.length} facts`}
         color={colors.yellow}
       />
 
-      {facts.length === 0 ? (
+      {savedCount === 0 ? (
         <View style={styles.empty}>
           <Image
             source={images.marcusInvite}
@@ -35,10 +48,10 @@ export function SavedFactsScreen({onGoToMap}: {onGoToMap: () => void}) {
             ]}
           />
           <View style={[styles.emptyCard, layout.tiny && styles.emptyCardTiny]}>
-            <Text style={styles.emptyTitle}>No saved facts yet</Text>
+            <Text style={styles.emptyTitle}>No saved items yet</Text>
             <BodyText style={styles.emptyText}>
-              Explore the World Map and tap Save Fact to build your personal
-              fishing knowledge library.
+              Favorite stories from History or save facts from the World Map to
+              build your fishing knowledge library.
             </BodyText>
           </View>
           <AppButton
@@ -50,6 +63,71 @@ export function SavedFactsScreen({onGoToMap}: {onGoToMap: () => void}) {
         </View>
       ) : (
         <View style={styles.list}>
+          {stories.length > 0 ? (
+            <Text style={styles.sectionTitle}>Stories</Text>
+          ) : null}
+
+          {stories.map(article => (
+            <Pressable
+              key={article.id}
+              onPress={() => onOpenArticle(article)}
+              style={({pressed}) => [
+                styles.storyCard,
+                layout.tiny && styles.storyCardTiny,
+                pressed && styles.cardPressed,
+              ]}>
+              <Pressable
+                onPress={() => toggleArticleFavorite(article.id)}
+                style={styles.delete}>
+                <Text style={styles.deleteText}>×</Text>
+              </Pressable>
+
+              <View style={styles.storyHeader}>
+                <Image
+                  source={article.image}
+                  style={[
+                    styles.storyImage,
+                    layout.tiny && styles.storyImageTiny,
+                  ]}
+                />
+                <View style={styles.storyTitleWrap}>
+                  <Text
+                    numberOfLines={2}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.78}
+                    style={[
+                      styles.storyTitle,
+                      layout.tiny && styles.storyTitleTiny,
+                    ]}>
+                    {article.title}
+                  </Text>
+                  <Text style={styles.storyMeta}>
+                    {article.eyebrow} • {article.minutes} min
+                  </Text>
+                </View>
+              </View>
+
+              <BodyText
+                style={[
+                  styles.storySummary,
+                  layout.tiny && styles.storySummaryTiny,
+                ]}>
+                {article.summary}
+              </BodyText>
+              <AppButton
+                label="Open"
+                icon="📖"
+                variant="ghost"
+                onPress={() => onOpenArticle(article)}
+                style={styles.shareButton}
+              />
+            </Pressable>
+          ))}
+
+          {facts.length > 0 ? (
+            <Text style={styles.sectionTitle}>Map Facts</Text>
+          ) : null}
+
           {facts.map(region => (
             <View
               key={region.id}
@@ -135,6 +213,71 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: 14,
+  },
+  sectionTitle: {
+    color: colors.yellow,
+    fontSize: 12,
+    fontWeight: '900',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    marginTop: 2,
+  },
+  storyCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(45, 116, 255, 0.34)',
+    backgroundColor: colors.panelStrong,
+    padding: 16,
+  },
+  storyCardTiny: {
+    padding: 14,
+  },
+  cardPressed: {
+    transform: [{scale: 0.99}],
+  },
+  storyHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingRight: 44,
+  },
+  storyImage: {
+    width: 62,
+    height: 62,
+    borderRadius: 12,
+  },
+  storyImageTiny: {
+    width: 54,
+    height: 54,
+    borderRadius: 10,
+  },
+  storyTitleWrap: {
+    flex: 1,
+  },
+  storyTitle: {
+    color: colors.text,
+    fontFamily: titleFont,
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: '800',
+  },
+  storyTitleTiny: {
+    fontSize: 15,
+    lineHeight: 20,
+  },
+  storyMeta: {
+    color: colors.blue,
+    fontSize: 11,
+    lineHeight: 16,
+    fontWeight: '900',
+    marginTop: 4,
+  },
+  storySummary: {
+    marginTop: 14,
+    color: colors.mutedStrong,
+  },
+  storySummaryTiny: {
+    marginTop: 12,
   },
   factCard: {
     borderRadius: 16,

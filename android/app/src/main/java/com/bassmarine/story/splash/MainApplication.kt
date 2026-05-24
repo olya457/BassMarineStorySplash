@@ -1,4 +1,4 @@
-package com.bassmarinestorysplash
+package com.bassmarine.story.splash
 
 import android.app.Application
 import com.facebook.react.PackageList

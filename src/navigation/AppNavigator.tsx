@@ -22,7 +22,7 @@ export function AppNavigator() {
 
   return (
     <View style={styles.root}>
-      {activeTab === 'history' && selectedArticle ? (
+      {selectedArticle ? (
         <ArticleDetailScreen
           article={selectedArticle}
           onBack={() => setSelectedArticle(null)}
@@ -36,7 +36,10 @@ export function AppNavigator() {
       ) : activeTab === 'game' ? (
         <GameScreen />
       ) : activeTab === 'saved' ? (
-        <SavedFactsScreen onGoToMap={() => changeTab('map')} />
+        <SavedFactsScreen
+          onGoToMap={() => changeTab('map')}
+          onOpenArticle={setSelectedArticle}
+        />
       ) : (
         <CollectionScreen />
       )}
