@@ -1,4 +1,4 @@
-package com.bassmarine.story.splash
+package com.bassoceanexplorer
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

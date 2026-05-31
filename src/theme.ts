@@ -1,15 +1,15 @@
 import {Platform, StatusBar} from 'react-native';
 
 export const colors = {
-  bg: '#050a14',
+  bg: '#355eafff',
   bgSoft: '#071121',
   panel: '#0b1728',
   panelStrong: '#102039',
   border: '#16428a',
   borderSoft: '#152844',
   text: '#f7f7fb',
-  muted: '#7f8fae',
-  mutedStrong: '#a7b3ca',
+  muted: '#e8eaeeff',
+  mutedStrong: '#f3f4f6ff',
   blue: '#2d74ff',
   blueDark: '#1457d7',
   red: '#ff341f',
